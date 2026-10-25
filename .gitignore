@@ -11,4 +11,6 @@ claude/.claude/*
 !claude/.claude/agents/
 !claude/.claude/hooks/
 !claude/.claude/skills/
+# Claude Code downloads Anthropic's bundled skills here; it is a per-account cache, not config
+claude/.claude/skills/synced/
 __pycache__/
