@@ -1,8 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "lsp": true,
-  "model": "wildelab/qwen3.6-35b-q4",
-  "small_model": "wildelab/qwen3.6-35b-q4",
+  "model": "wildelab/qwen3-coder-next-q4",
+  "small_model": "wildelab/qwen3-coder-next-q4",
   "provider": {
     "wildelab": {
       "npm": "@ai-sdk/openai-compatible",
@@ -18,6 +18,14 @@
         "qwen3.6-35b-q4": {
           "name": "Qwen3.6 35B A3B",
           "limit": { "context": 131072, "output": 32768 }
+        },
+        "qwen3-coder-next-q4": {
+          "name": "Qwen3 Coder Next",
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "qwen3-coder-next-500k-q4": {
+          "name": "Qwen3 Coder Next 500K",
+          "limit": { "context": 524288, "output": 32768 }
         }
       }
     },
