@@ -132,7 +132,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ~/.claude/hooks/git-push-guard.py",
+            "command": "test -f ~/.claude/hooks/git-push-guard.py || { echo 'git-push-guard.py not found, re-stow the claude package' >&2; exit 1; }; exec python3 ~/.claude/hooks/git-push-guard.py",
             "timeout": 5
           }
         ]

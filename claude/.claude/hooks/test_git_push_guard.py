@@ -1,10 +1,14 @@
 import importlib.util
 import io
 import json
+import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("git-push-guard.py")
+SETTINGS = Path(__file__).parent.parent / "settings.json"
 spec = importlib.util.spec_from_file_location("git_push_guard", SCRIPT)
 guard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guard)
@@ -92,6 +96,45 @@ class CommandPushes(unittest.TestCase):
         decision = json.loads(out.getvalue())["hookSpecificOutput"]
         self.assertEqual(decision["permissionDecision"], "ask")
         self.assertEqual(decision["hookEventName"], "PreToolUse")
+
+
+class SettingsHookCommand(unittest.TestCase):
+    """Runs the hook command exactly as settings.json declares it, under a scratch HOME."""
+
+    PUSH_PAYLOAD = json.dumps({"tool_input": {"command": "git push"}})
+    BLOCKING_EXIT = 2
+
+    def hook_command(self):
+        settings = json.loads(SETTINGS.read_text())
+        [entry] = settings["hooks"]["PreToolUse"]
+        [hook] = entry["hooks"]
+        return hook["command"]
+
+    def run_under_home(self, home):
+        return subprocess.run(
+            ["bash", "-c", self.hook_command()],
+            input=self.PUSH_PAYLOAD,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "HOME": str(home)},
+        )
+
+    def test_missing_script_warns_without_blocking(self):
+        with tempfile.TemporaryDirectory() as home:
+            result = self.run_under_home(home)
+        self.assertNotEqual(result.returncode, self.BLOCKING_EXIT)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("re-stow", result.stderr)
+
+    def test_installed_script_asks_on_push(self):
+        with tempfile.TemporaryDirectory() as home:
+            hooks = Path(home) / ".claude" / "hooks"
+            hooks.mkdir(parents=True)
+            (hooks / SCRIPT.name).symlink_to(SCRIPT)
+            result = self.run_under_home(home)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        decision = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual(decision["permissionDecision"], "ask")
 
 
 if __name__ == "__main__":
