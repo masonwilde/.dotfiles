@@ -60,3 +60,50 @@ clear-caches() {
 
     echo "After:"; df -h / | tail -n 1
 }
+
+# Make the current directory match the same path on the ssh host `lab`, uncommitted edits
+# included, without a commit or a push. One way, lab to here: local files that lab does not have
+# are deleted, so treat this copy as read only. Build output and scratch stay behind.
+# Extra arguments go to rsync, so `lab-pull -n` shows what would change and changes nothing.
+lab-pull() {
+    local here="$PWD"
+    case "$here" in
+        "$HOME"/?*) ;;
+        *)
+            echo "lab-pull: run this inside a directory under $HOME, not $here" >&2
+            return 1
+            ;;
+    esac
+
+    local repo_top
+    repo_top=$(git -C "$here" rev-parse --show-toplevel 2>/dev/null)
+    if [ "$repo_top" != "$here" ]; then
+        echo "lab-pull: $here is not the top of a git repository" >&2
+        return 1
+    fi
+
+    local path_from_home="${here#"$HOME"/}"
+
+    # Both sides must be the same repository, told by the commit its history starts from.
+    local first_commit_here first_commit_on_lab
+    first_commit_here=$(git -C "$here" rev-list --max-parents=0 HEAD 2>/dev/null | sort | head -n 1)
+    if [ -z "$first_commit_here" ]; then
+        echo "lab-pull: $here has no commits to tell which repository it is" >&2
+        return 1
+    fi
+    first_commit_on_lab=$(ssh lab git -C "$(printf %q "$path_from_home")" \
+        rev-list --max-parents=0 HEAD 2>/dev/null | sort | head -n 1)
+    if [ -z "$first_commit_on_lab" ]; then
+        echo "lab-pull: lab:$path_from_home is not a git repository with commits" >&2
+        return 1
+    fi
+    if [ "$first_commit_here" != "$first_commit_on_lab" ]; then
+        echo "lab-pull: lab:$path_from_home is a different repository from $here" >&2
+        return 1
+    fi
+
+    rsync -az --delete --human-readable --info=stats1 \
+        --exclude target/ --exclude .tmp/ \
+        "$@" \
+        "lab:$path_from_home/" "$here/"
+}

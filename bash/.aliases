@@ -52,3 +52,6 @@ alias cpuinfo='lscpu'
 alias gpumeminfo='grep -i --color memory /var/log/Xorg.0.log'
 ## this one saved by butt so many times ##
 alias wget='wget -c'
+# Pull the current repo's working tree from lab (see lab-pull in .functions).
+# Shadows the print command lp; `command lp` still reaches it.
+alias lp='lab-pull'
