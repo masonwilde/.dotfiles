@@ -45,3 +45,18 @@ git-pr() {
 
     git checkout pr/$1
 }
+
+# Package and build caches that grow unbounded on Arch; each step is skipped if its tool is absent
+clear-caches() {
+    echo "Before:"; df -h / | tail -n 1
+
+    if command -v paccache >/dev/null 2>&1; then
+        sudo paccache -rk1
+        sudo paccache -ruk0
+    fi
+    command -v pip >/dev/null 2>&1 && pip cache purge
+    command -v uv >/dev/null 2>&1 && uv cache clean
+    command -v yay >/dev/null 2>&1 && yay -Sc --noconfirm
+
+    echo "After:"; df -h / | tail -n 1
+}
