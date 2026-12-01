@@ -32,16 +32,39 @@ If that output style is not active, these four still apply as a floor.
 - Make ALL commits a single descriptive line. No body, no bullets.
   - DO NOT append anything else like Claude authorship to the commit.
 - DO NOT push work. Anything modifying the remote will be done manually by your partner.
-- **Reviewers read. They never run.** Use the `code-reviewer` and `domain-reviewer` agents, which
-  have no shell for exactly that reason. Running the code is what the test suite is for, and a
-  measurement taken in a subagent's scratch directory evaporates while a test stays. A reviewer
-  asking to measure something has found a missing test: write the test.
+- **Reviewers read. They never run.** The review agents have no shell for exactly that reason.
+  Running the code is what the test suite is for, and a measurement taken in a subagent's scratch
+  directory evaporates while a test stays. A reviewer asking to measure something has found a
+  missing test: write the test.
+- The review agents, each with one job.
+  - `domain-reviewer`. The science or accuracy of anything with an outside source of truth.
+  - `code-reviewer-correctness`. Bugs, failure paths, spec compliance, tests that cannot fail.
+  - `code-reviewer-quality`. Names, comments, concision and shape.
+  - `code-reviewer-optimization`. Needless time and memory at the sizes the code will really see.
+  - `code-reviewer-skeptic`. What each unit is for, whether its name is obvious, why it is done
+    this way, and whether the whole makes sense. It writes a ledger.
+  - `scribe`. Brings `docs/` up to date from the skeptic's ledger and the code, as terse
+    technical reference with no prose.
 - Scale review to the change.
-  - **Code changes** (application/library source, tests, build logic). Dispatch `code-reviewer`,
-    and `domain-reviewer` as well when the change implements a paper, standard, protocol or
-    anything else with an outside source of truth. Pick the reviewer model by the task's size,
-    per the Subagents section. A mechanical task gets haiku, a routine one sonnet, a tricky one
-    opus.
+  - **Code changes** (application/library source, tests, build logic). Dispatch
+    `code-reviewer-correctness`. Add `domain-reviewer` when the change implements a paper,
+    standard, protocol or anything else with an outside source of truth. Add
+    `code-reviewer-optimization` when it runs every frame, loops over large data or holds a lot
+    in memory. Add `code-reviewer-quality` when it adds or renames more than a few items. These
+    read the same diff and run together.
+  - **A finished version or feature.** Run all four above together on its whole diff and iterate
+    until they have nothing left. Then `code-reviewer-skeptic`, iterated the same way. Then
+    `scribe` on the skeptic's ledger. Then split the working commits into the version's commits.
+  - **Keep a reviewer while its findings are applied.** Do not stop a review agent, the skeptic
+    included, when it reports. Apply its findings in the main session, write the diff of the
+    fixes to a file, and message the same agent to read only that. Stop it when it has nothing
+    left to find or its stage closes.
+  - **Do not undo an earlier reviewer.** Keep every earlier reviewer's findings and the fixes
+    made for them in view while applying a later one's, the skeptic's above all. A finding that
+    would reverse or reopen an earlier fix is a conflict between reviewers. Do not pick a side
+    and do not cycle: stop and bring both findings to your partner.
+  - Models. The four reviewers and the scribe run on opus, the skeptic on fable. For a review of
+    a single small change, pick by the task's size, per the Subagents section.
   - Write the diff to a file first and give the reviewer that path, plus the paths of any spec or
     design documents. They cannot run `git` for themselves.
   - **Everything else** (dotfiles, config, docs, prose, small mechanical edits). No subagents.
@@ -100,7 +123,7 @@ Bash permission checks split compound commands on `|`, `&&`, `||`, `;`, `&`, and
   - **opus.** Complex tasks like architecture and design, tricky debugging, and deep reviews.
 - Every subagent brief tells the agent that its tool call descriptions are its live status line for the user, so each one names the step and the file in plain words, never a generic "debugging" or "running command".
 - Every subagent brief states a start condition (the state it begins from and how to verify it) and an end condition (the exact deliverable that means it is done), plus a budget and a "stop and report if" clause for foreseeable blockers.
-- ALWAYS end a subagent and start a new one for each discrete task. When an agent reports, its job is over: stop it (TaskStop) so its timer ends, and launch a fresh agent with a fresh brief for the next task, including fixes to that agent's own work. Never resume a finished agent, and message a running one only to tell it to wrap up.
+- ALWAYS end a subagent and start a new one for each discrete task. When an agent reports, its job is over: stop it (TaskStop) so its timer ends, and launch a fresh agent with a fresh brief for the next task, including fixes to that agent's own work. Never resume a finished agent, and message a running one only to tell it to wrap up. The one exception is a review agent, which is kept to read the fixes to its own findings, per Git Usage.
 - Always keep a 5 minute stall monitor running while any subagent is in flight. Arm a Monitor (or a scheduled wakeup) that reports every 5 minutes what each running agent's worktree shows: HEAD, the size of the uncommitted diff in lines, the time of the newest source edit, and whether a cargo or rustc process is alive. A count of changed files is not enough, since an agent reworking the same files keeps it flat. Two consecutive reports with no change in any of those means the agent has stalled: send it a wrap-up message, and if the next report still shows no change, stop it and relaunch with a tighter brief. Never let a subagent run unwatched.
 
 ## General Coding Guidelines

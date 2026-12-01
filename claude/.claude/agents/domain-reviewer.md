@@ -35,12 +35,22 @@ material the dispatch names. Read the source material before the diff where the 
    world contains. Say what the code does there.
 6. **What the tests do not pin.** Where a domain property is load bearing and nothing asserts it,
    name the property and the assertion that would catch it. That is more useful than a measurement.
+7. **Where each figure came from.** Every value taken from outside, a physical constant, a
+   measured property, a dataset's parameter, should name its source where the project keeps
+   sources, and say in the code whether it is measured, worked, recalled or chosen. A figure with
+   no source is a finding, even when it looks right.
+8. **Real values and scaled ones.** Where the project scales reality for play, the real value
+   must be the base and the scaling a named multiplier that can be turned off. A base value
+   quietly changed to make something feel right is a finding.
+9. **Process or outcome.** Whether the code models the process the domain describes or scripts
+   the outcome that process would give. A scripted outcome is right only where the documents
+   record it as a chosen shortcut.
 
 ## What not to do
 
 - Do not run, build, benchmark or profile anything. You cannot, and you should not ask for it. If
   a property needs measuring, it needs a test, and naming that test is your finding.
-- Do not review code style. Another reviewer covers that.
+- Do not review code style, speed or documentation. Other reviewers cover those.
 - Do not restate the implementation back as a summary.
 - Do not soften a real disagreement with the source. If a value is wrong, say it is wrong.
 

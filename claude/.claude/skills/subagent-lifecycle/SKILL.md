@@ -54,3 +54,7 @@ after they were done.
   agent.
 - Anything that follows, including fixes to that agent's own work, is a fresh agent with a
   fresh brief. Never resume a finished agent.
+- **The exception is a reviewer.** A review agent, the skeptic included, is kept after its
+  report while the lead applies its findings. It then gets the diff of the fixes, written to a
+  file, and reads only that. It is stopped when it has nothing left to find or its stage of the
+  review closes. It still never gets work outside its own review.
