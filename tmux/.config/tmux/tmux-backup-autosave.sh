@@ -1,12 +1,12 @@
 #!/bin/sh
 
-# Keeps a rolling tmux-backup autosave for `tmux-state restore` while the tmux server that
+# Keeps a rolling tmux-backup autosave for `tmux-backup restore` while the tmux server that
 # started this is alive. tmux.conf runs it once per server.
 #
 # The autosave left by the previous server is first kept as an ordinary backup. A server started
 # after a crash would otherwise overwrite the state worth restoring with its own empty one.
 #
-# Usage: tmux-state-autosave.sh <tmux server pid> [seconds between autosaves]
+# Usage: tmux-backup-autosave.sh <tmux server pid> [seconds between autosaves]
 
 server_pid="$1"
 interval_seconds="${2:-300}"
