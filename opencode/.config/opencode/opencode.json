@@ -1,8 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "lsp": true,
-  "model": "wildelab/qwen3-coder-next-q4",
-  "small_model": "wildelab/qwen3-coder-next-q4",
+  "model": "wildelab/qwen4-35b-q4",
+  "small_model": "wildelab/qwen4-35b-q4",
   "default_agent": "general",
   "subagent_depth": 1,
   "instructions": [
@@ -93,25 +93,21 @@
         "baseURL": "https://llama.wildelab.com/v1"
       },
       "models": {
-        "qwen3-coder-30b-q4": {
-          "name": "Qwen3 Coder 30B A3B",
-          "limit": { "context": 131072, "output": 32768 }
+        "qwen4-35b-q4": {
+          "name": "Qwen4 35B A3B",
+          "attachment": true,
+          "reasoning": true,
+          "tool_call": true,
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+          "limit": { "context": 262144, "output": 32768 }
         },
         "qwen3.8-27b-q4": {
           "name": "Qwen3.8 27B",
+          "attachment": true,
+          "reasoning": true,
+          "tool_call": true,
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
           "limit": { "context": 131072, "output": 32768 }
-        },
-        "qwen3.6-35b-q4": {
-          "name": "Qwen3.6 35B A3B",
-          "limit": { "context": 131072, "output": 32768 }
-        },
-        "qwen3-coder-next-q4": {
-          "name": "Qwen3 Coder Next",
-          "limit": { "context": 131072, "output": 32768 }
-        },
-        "qwen3-coder-next-500k-q4": {
-          "name": "Qwen3 Coder Next 500K",
-          "limit": { "context": 524288, "output": 32768 }
         }
       }
     },
