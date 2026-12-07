@@ -22,6 +22,12 @@ useronly=(
 
 uname_var="$(uname -s)"
 
+# Keep Claude Code's model choice out of the repo. See filters/claude-settings-model.
+repo="$(dirname "$0")"
+git -C "${repo}" config filter.claude-settings-model.clean "bash filters/claude-settings-model clean"
+git -C "${repo}" config filter.claude-settings-model.smudge "bash filters/claude-settings-model smudge"
+git -C "${repo}" config filter.claude-settings-model.required true
+
 # run the stow command for the passed in directory ($2) in location $1
 stowit() {
     usr=$1

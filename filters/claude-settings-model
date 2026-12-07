@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Git filter for claude/.claude/settings.json, wired up by setup.sh.
+#
+# Claude Code writes the chosen model into settings.json on every /model, so
+# the model is a per-machine choice that would otherwise show up as a change
+# after every switch. It is kept out of the repo, and kept across checkouts:
+#
+#   clean   the file as committed, without its model. The model it had is
+#           remembered in the clone's .git directory.
+#   smudge  the file as checked out, with the remembered model put back.
+#
+# The model has to be remembered at clean time because git deletes the old
+# file before it runs smudge to write the new one.
+set -euo pipefail
+
+remembered=$(git rev-parse --git-path claude-settings-model)
+
+case "${1:-}" in
+  clean)
+    settings=$(cat)
+    model=$(jq -c '.model // empty' <<<"$settings")
+    if [ -n "$model" ]; then
+      printf '%s\n' "$model" >"$remembered"
+    fi
+    jq --indent 2 'del(.model)' <<<"$settings"
+    ;;
+  smudge)
+    if [ -s "$remembered" ]; then
+      jq --indent 2 --argjson model "$(cat "$remembered")" '. + {model: $model}'
+    else
+      cat
+    fi
+    ;;
+  *)
+    echo "usage: $0 clean|smudge" >&2
+    exit 2
+    ;;
+esac
