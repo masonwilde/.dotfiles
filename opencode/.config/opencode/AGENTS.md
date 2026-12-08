@@ -39,7 +39,7 @@
 - **Cap concurrent subagents at 4.** The backend serves 4 slots, so a 5th request queues rather than running in parallel. Measured: 4 streams complete in half the wall time of 8, at higher aggregate throughput. More fan-out past 4 buys latency, not work.
 - Expect roughly 60 tok/s on a single stream and 30 tok/s per stream when 4 run at once. Aggregate peaks near 100 tok/s, so parallel work is worth it, but a subagent is not free.
 - Model choice:
-  - **qwen3.6-35b-q4** for nearly everything. It is both the fastest and the highest-scoring model available here.
+  - **qwen4-35b-q4** for nearly everything. It is both the fastest and the highest-scoring model available here.
   - **qwen3.8-27b-q4** only for genuinely hard reasoning where the answer justifies waiting; it is about 5x slower to generate.
 
 ## General Coding Guidelines
