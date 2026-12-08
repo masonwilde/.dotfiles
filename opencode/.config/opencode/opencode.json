@@ -109,6 +109,14 @@
           "tool_call": true,
           "modalities": { "input": ["text", "image"], "output": ["text"] },
           "limit": { "context": 131072, "output": 32768 }
+        },
+        "ornith-1.5-35b-q4": {
+          "name": "Ornith 1.5 35B A3B",
+          "attachment": true,
+          "reasoning": true,
+          "tool_call": true,
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+          "limit": { "context": 131072, "output": 32768 }
         }
       }
     },
