@@ -3,6 +3,7 @@
   "lsp": true,
   "model": "wildelab/qwen4-35b-q4",
   "small_model": "wildelab/qwen4-35b-q4",
+  "enabled_providers": ["wildelab", "wildelab2"],
   "default_agent": "general",
   "subagent_depth": 1,
   "instructions": [
