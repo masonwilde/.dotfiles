@@ -102,8 +102,8 @@
           "modalities": { "input": ["text", "image"], "output": ["text"] },
           "limit": { "context": 262144, "output": 32768 }
         },
-        "qwen3.8-27b-q4": {
-          "name": "Qwen3.8 27B",
+        "qwen3.8-27b-abliterated-q4": {
+          "name": "Qwen3.8 27B Abliterated",
           "attachment": true,
           "reasoning": true,
           "tool_call": true,

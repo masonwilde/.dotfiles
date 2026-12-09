@@ -40,7 +40,7 @@
 - Expect roughly 60 tok/s on a single stream and 30 tok/s per stream when 4 run at once. Aggregate peaks near 100 tok/s, so parallel work is worth it, but a subagent is not free.
 - Model choice:
   - **qwen4-35b-q4** for nearly everything. It is both the fastest and the highest-scoring model available here.
-  - **qwen3.8-27b-q4** only for genuinely hard reasoning where the answer justifies waiting; it is about 5x slower to generate.
+  - **qwen3.8-27b-abliterated-q4** only for genuinely hard reasoning where the answer justifies waiting; it is about 5x slower to generate.
 
 ## General Coding Guidelines
 
