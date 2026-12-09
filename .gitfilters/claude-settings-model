@@ -11,6 +11,11 @@
 #
 # The model has to be remembered at clean time because git deletes the old
 # file before it runs smudge to write the new one.
+#
+# This lives under a dot directory because git writes a checkout in path
+# order, and `.gitfilters/` sorts before `claude/`. Anywhere after it, a
+# checkout that brings the script in writes settings.json before the script
+# exists, and the model is lost.
 set -euo pipefail
 
 remembered=$(git rev-parse --git-path claude-settings-model)
