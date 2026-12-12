@@ -1,6 +1,9 @@
 [general]
 import = [
-	"~/.config/alacritty/themes/one_dark.toml"
+	"~/.config/alacritty/themes/one_dark.toml",
+	"~/.config/alacritty/defaults.toml",
+	# Untracked per-machine overrides. Later imports win, and a missing file is skipped.
+	"~/.config/alacritty/local.toml",
 ]
 [font]
 
@@ -8,8 +11,6 @@ normal.family = "UbuntuMono Nerd Font Mono"
 bold.family = "UbuntuMono Nerd Font Mono"
 italic.family = "UbuntuMono Nerd Font Mono"
 bold_italic.family = "UbuntuMono Nerd Font Mono"
-
-size = 14.0
 
 [terminal.shell]
 program = "/bin/zsh"
