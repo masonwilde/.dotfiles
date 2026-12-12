@@ -22,6 +22,29 @@ useronly=(
 
 uname_var="$(uname -s)"
 
+install_jq() {
+    echo "Installing jq"
+    if [ "${uname_var}" = "Darwin" ] && command -v brew >/dev/null; then
+        brew install jq
+    elif command -v apt-get >/dev/null; then
+        if [ "$(id -u)" -eq 0 ]; then
+            apt-get install -y jq
+        else
+            sudo apt-get install -y jq
+        fi
+    else
+        echo "No supported package manager found (brew or apt-get)." >&2
+        return 1
+    fi
+}
+
+# The filter below is required and runs jq, so without jq git cannot stage or
+# check out claude/.claude/settings.json.
+if ! command -v jq >/dev/null && ! install_jq; then
+    echo "jq is missing and could not be installed. Install it and rerun $0." >&2
+    exit 1
+fi
+
 # Keep Claude Code's model choice out of the repo. See .gitfilters/claude-settings-model.
 # Each side passes the file through untouched when the script is not in the
 # tree, as while a rebase replays commits from before it existed.
