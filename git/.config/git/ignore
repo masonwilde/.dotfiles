@@ -39,3 +39,5 @@ AGENTS.md
 # Scratch / working dirs
 .tmp/
 afx/
+
+**/.claude/settings.local.json

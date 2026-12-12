@@ -4,6 +4,8 @@ lazy-lock.json
 
 # TPM clones plugins here; ~/.config/tmux is a folded stow symlink into this repo
 tmux/.config/tmux/plugins/
+# Per-machine alacritty overrides; lands in the repo where stow folds ~/.config/alacritty
+alacritty/.config/alacritty/local.toml
 /.claude
 !claude/.claude/
 claude/.claude/*

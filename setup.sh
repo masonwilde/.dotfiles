@@ -22,6 +22,17 @@ useronly=(
 
 uname_var="$(uname -s)"
 
+# Keep Claude Code's model choice out of the repo. See .gitfilters/claude-settings-model.
+# Each side passes the file through untouched when the script is not in the
+# tree, as while a rebase replays commits from before it existed.
+repo="$(dirname "$0")"
+claude_filter() {
+    echo "sh -c 'if [ -f .gitfilters/claude-settings-model ]; then exec bash .gitfilters/claude-settings-model $1; else exec cat; fi'"
+}
+git -C "${repo}" config filter.claude-settings-model.clean "$(claude_filter clean)"
+git -C "${repo}" config filter.claude-settings-model.smudge "$(claude_filter smudge)"
+git -C "${repo}" config filter.claude-settings-model.required true
+
 # run the stow command for the passed in directory ($2) in location $1
 stowit() {
     usr=$1

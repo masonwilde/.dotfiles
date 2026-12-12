@@ -126,7 +126,6 @@
       "Bash(git push*)"
     ]
   },
-  "model": "fable",
   "hooks": {
     "PreToolUse": [
       {
