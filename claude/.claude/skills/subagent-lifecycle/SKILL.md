@@ -37,14 +37,20 @@ after they were done.
 
 ## While it runs
 
-- Keep a 5 minute stall monitor armed whenever any agent is in flight. It reports each
-  running worktree's HEAD, the size of the uncommitted diff in lines, the time of the newest
-  source edit, and whether a cargo or rustc process is alive. A count of changed files alone
-  reads steady work on the same files as a stall.
-- Two consecutive reports with no change in any of those is a stall. Send one wrap-up
-  message. Before stopping an agent after a further flat report, check the newest edit time
-  directly; an edit in the last few minutes means it is working, not stalled. Only then stop
-  it and launch a fresh one with a tighter brief.
+- Keep a 5 minute stall monitor armed whenever any coding agent is in flight, meaning one that
+  edits files in a worktree. Review agents and other read-only agents are not watched this way,
+  since they change nothing the monitor can measure.
+- The monitor is `~/.claude/scripts/agent-stall-monitor.py <worktree>...`, started with Bash
+  `run_in_background` and given one path per agent. Every 5 minutes it reads each worktree's
+  HEAD, the size of the uncommitted diff in lines, the time of the newest edit, and whether a
+  build process is running there (cargo or rustc unless `--build-process` names another). It
+  compares the readings itself and prints nothing while they change. Never poll it and never
+  read its output while it runs.
+- It exits naming a worktree whose reading has not changed between two reads. That is a stall.
+  Send that agent one wrap-up message and start the script again. If it names the same worktree
+  again, stop the agent and launch a fresh one with a tighter brief.
+- Stop the script with TaskStop when the last coding agent reports. A finished agent's worktree
+  stops changing, so a script left running reports it as stalled.
 - A running agent gets messages only to wrap up. Never assign it new work.
 
 ## When it reports
@@ -54,7 +60,7 @@ after they were done.
   agent.
 - Anything that follows, including fixes to that agent's own work, is a fresh agent with a
   fresh brief. Never resume a finished agent.
-- **The exception is a reviewer.** A review agent, the skeptic included, is kept after its
-  report while the lead applies its findings. It then gets the diff of the fixes, written to a
-  file, and reads only that. It is stopped when it has nothing left to find or its stage of the
-  review closes. It still never gets work outside its own review.
+- **The exception is the skeptic.** It is kept after its report while the lead applies its
+  findings. It then gets the diff of the fixes, written to a file, and reads only that. It is
+  stopped when it has nothing left to find. It still never gets work outside its own review.
+  The other reviewers read once and are stopped when they report.
