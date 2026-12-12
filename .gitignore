@@ -8,6 +8,7 @@ tmux/.config/tmux/plugins/
 !claude/.claude/
 claude/.claude/*
 !claude/.claude/CLAUDE.md
+!claude/.claude/naming.md
 !claude/.claude/settings.json
 !claude/.claude/agents/
 !claude/.claude/hooks/
