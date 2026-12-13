@@ -39,7 +39,17 @@ install_tmux_backup() {
 	rm -f "$download"
 }
 
+# zsh/.zshrc loads worktrunk's shell hook and completes `wt switch`, so `wt` belongs on every machine.
+install_worktrunk() {
+	if ! command -v cargo >/dev/null 2>&1; then
+		echo "==> cargo not found, skipping Worktrunk. Install Rust with rustup and rerun."
+		return 0
+	fi
+	cargo install worktrunk --locked
+}
+
 install_if_missing "tmux-backup" tmux-backup install_tmux_backup
+install_if_missing "Worktrunk" wt install_worktrunk
 install_if_missing "Bun" bun bash -c "curl -fsSL https://bun.com/install | bash"
 install_if_missing "Claude Code" claude bash -c "curl -fsSL https://claude.ai/install.sh | bash"
 install_if_missing "Codex" codex sh -c "curl -fsSL https://chatgpt.com/codex/install.sh | sh"
