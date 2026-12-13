@@ -102,7 +102,7 @@ lab-pull() {
         return 1
     fi
 
-    rsync -az --delete --human-readable --info=stats1 \
+    rsync -az --no-times --checksum --delete --human-readable --info=stats1 \
         --exclude target/ --exclude .tmp/ \
         "$@" \
         "lab:$path_from_home/" "$here/"
