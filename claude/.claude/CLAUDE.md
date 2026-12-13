@@ -170,10 +170,11 @@ Bash permission checks split compound commands on `|`, `&&`, `||`, `;`, `&`, and
 
 ## General Coding Guidelines
 
+- Before writing anything generic (argument parsing, serialisation, retries, dates, config), look for the standard library or crate and propose it, with its cost, beside the hand-written option. A reference implementation doing it by hand is not a reason to.
 - Work must be forward-looking. Design correct, extensible interfaces. Do NOT use naive throwaway approaches taken just to get a solution working. (Staging optimization behind a clean seam is fine. Shipping a shortcut you would be unwilling to keep is not.)
-- Ensure your code is always covered by tests. Work should rarely be committed without tests passing that cover the work.
+- Cover the logic you own with tests. Never test that a dependency does what its documentation says: a struct declared for `clap` or `serde`, or a call passed straight through, has nothing of yours to test. Code with no logic of its own ships with no test.
 - Write code that documents itself. A reader should follow it top to bottom without an explainer. That means intention-revealing names, small single-purpose functions, obvious control flow, and no cleverness that needs a decoder ring.
   - When something reads badly, fix the code before reaching for a comment. Use a better name, a smaller function, or an extracted variable. A comment explaining WHAT the code does is a sign the code needs the edit.
 - Use as few comments as possible.
-  - Docstrings are good, as are hints about tricky code.
+  - A docstring must say what the name and type cannot, such as errors, panics, frames, invariants or why. One that restates them is deleted, unless a tool uses it, as `clap` does for help text. Before sending a proposal, count its comments and be ready to justify each.
   - Avoid comments that should be clear from the code.
