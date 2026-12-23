@@ -124,7 +124,13 @@
           "reasoning": true,
           "tool_call": true,
           "modalities": { "input": ["text", "image"], "output": ["text"] },
-          "limit": { "context": 131072, "output": 32768 }
+          "limit": { "context": 131072, "output": 32768 },
+          "variants": {
+            "low": { "reasoningEffort": "low" },
+            "medium": { "disabled": true },
+            "high": { "reasoningEffort": "high" },
+            "max": { "reasoningEffort": "max" }
+          }
         }
       }
     },
