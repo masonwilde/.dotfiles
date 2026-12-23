@@ -119,8 +119,11 @@
           "limit": { "context": 131072, "output": 32768 }
         },
         "nemochonk-nano-95b-q4": {
-          "name": "Nemochonk Nano 95B",
+          "name": "NemoChonk Nano 95B A7B",
+          "attachment": true,
+          "reasoning": true,
           "tool_call": true,
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
           "limit": { "context": 131072, "output": 32768 }
         }
       }
