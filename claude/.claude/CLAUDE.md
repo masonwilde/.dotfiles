@@ -125,6 +125,19 @@ Bash permission checks split compound commands on `|`, `&&`, `||`, `;`, `&`, and
 - NEVER write or append to files via Bash (`echo >`, `cat >>`, heredocs, `sed -i`, `tee`). Use Write/Edit.
 - Reserve Bash for things with no tool equivalent, such as git, package managers, curl, and project scripts. A prompting Bash call is a last resort, taken only after verifying no tool or allowlisted command can do the job.
 
+## Neovim
+
+`nvim-mcp` controls your partner's running Neovim. Use it to point at code, not to change it.
+
+- Use it for highlights, virtual text notes, opening files, moving the cursor and reading editor state.
+- Edit files on disk with Edit and Write. NEVER use `find_and_replace_buf` or `write_full_buf` unless your partner asks for a buffer edit.
+- Before editing a file that is open in Neovim, check whether its buffer has unsaved changes. If it does, stop and ask.
+- NEVER run shell commands through `send_command`, `send_keys` or `send_to_terminal`. Use Bash, so the permission rules apply.
+- Call `get_state_brief` first when a request points at the editor ("this function", "here"). Skip it otherwise.
+- If several Neovim instances are running, ask which one to use.
+- Start every virtual text note with `※ ` and keep it to one short line. Colour with highlight groups such as `DiagnosticWarn`, not hex codes.
+- Clear your highlights and notes when the topic they belong to is finished.
+
 ## Subagents
 
 - Prefer parallel subagents whenever work splits into independent pieces (searches, reviews, independent tasks). Launch them in a single message so they run concurrently.
