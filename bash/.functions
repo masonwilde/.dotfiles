@@ -64,6 +64,8 @@ clear-caches() {
 # Make the current directory match the same path on the ssh host `lab`, uncommitted edits
 # included, without a commit or a push. One way, lab to here: local files that lab does not have
 # are deleted, so treat this copy as read only. Build output and scratch stay behind.
+# From a main checkout this also pulls the folders of its linked worktrees. A worktree removed on
+# lab keeps its folder here.
 # Extra arguments go to rsync, so `lab-pull -n` shows what would change and changes nothing.
 lab-pull() {
     local here="$PWD"
@@ -102,8 +104,70 @@ lab-pull() {
         return 1
     fi
 
-    rsync -az --no-times --checksum --delete --human-readable --info=stats1 \
+    _lab-pull-folder "$path_from_home" "$@" || return 1
+
+    # In a linked worktree .git is a file.
+    if [ -d "$here/.git" ]; then
+        _lab-pull-linked-worktrees "$path_from_home" "$@"
+    fi
+}
+
+_lab-pull-folder() {
+    local path_from_home="$1"
+    shift
+    # stdin is closed to ssh so that it cannot swallow a caller's loop input.
+    rsync -avzP --no-times --checksum --delete --human-readable --info=stats1 --mkpath \
         --exclude target/ --exclude .tmp/ \
         "$@" \
-        "lab:$path_from_home/" "$here/"
+        "lab:$path_from_home/" "$HOME/$path_from_home/" </dev/null
+}
+
+_lab-pull-linked-worktrees() {
+    local main_from_home="$1"
+    shift
+
+    local worktree_list
+    if ! worktree_list=$(ssh lab git -C "$(printf %q "$main_from_home")" \
+        worktree list --porcelain </dev/null); then
+        echo "lab-pull: could not list the worktrees of lab:$main_from_home" >&2
+        return 1
+    fi
+
+    # Git lists the main checkout first, and marks a worktree whose folder is gone as prunable.
+    local main_on_lab linked_worktrees
+    main_on_lab=$(printf '%s\n' "$worktree_list" | sed -n '1s/^worktree //p')
+    linked_worktrees=$(printf '%s\n' "$worktree_list" | awk '
+        function print_folder() { if (folder != "" && !prunable) print folder }
+        /^worktree / { print_folder(); folder = ++count > 1 ? substr($0, 10) : ""; prunable = 0 }
+        /^prunable/ { prunable = 1 }
+        END { print_folder() }')
+
+    local home_on_lab="${main_on_lab%"/$main_from_home"}"
+    local worktree_on_lab worktree_from_home worktree_here exit_status=0
+    while IFS= read -r worktree_on_lab; do
+        case "$worktree_on_lab" in
+            "") continue ;;
+            "$main_on_lab"/*) continue ;; # already copied with the main checkout
+            "$home_on_lab"/*) ;;
+            *)
+                echo "lab-pull: skipping lab:$worktree_on_lab, it is outside $home_on_lab" >&2
+                exit_status=1
+                continue
+                ;;
+        esac
+
+        worktree_from_home="${worktree_on_lab#"$home_on_lab"/}"
+        worktree_here="$HOME/$worktree_from_home"
+        # --delete would empty an unrelated folder that happens to sit at this path.
+        if [ -e "$worktree_here" ] && [ "$(git -C "$worktree_here" rev-parse \
+            --path-format=absolute --git-common-dir 2>/dev/null)" != "$HOME/$main_from_home/.git" ]; then
+            echo "lab-pull: skipping $worktree_here, it is not a worktree of $HOME/$main_from_home" >&2
+            exit_status=1
+            continue
+        fi
+
+        echo "lab-pull: worktree $worktree_from_home"
+        _lab-pull-folder "$worktree_from_home" "$@" || exit_status=1
+    done <<<"$linked_worktrees"
+    return "$exit_status"
 }
